@@ -34,6 +34,11 @@ y_clean = np.array(train_set.targets)
 # label order check:
 assert (np.array(noise_file["clean_label"]) == y_clean).all(), 'Label mismatch'
 
+# check the noise rate of the noisy data:
+for i in noise_file:
+    if i != 'clean_label':
+        print(f'{i:15s} noise rate = {(np.array(noise_file[i]) != y_clean).mean():.4f}')
+
 y_noisy = np.array(noise_file['random_label1'])
 y_worse = np.array(noise_file['worse_label'])
 np.save(os.path.join(FEAT_DIR, "y_noisy.npy"), y_noisy)

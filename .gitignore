@@ -1,0 +1,8 @@
+src/data/
+src/features/
+src/features_old/
+src/results/decisions.csv
+*.npy
+*.npz
+*.tar
+*.tar.gz

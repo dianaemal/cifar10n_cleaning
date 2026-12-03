@@ -1,0 +1,6 @@
+{
+  "label_version": "worse_label",
+  "noise_rate": 0.40208,
+  "acc_A": 0.9092,
+  "acc_oracle": 0.9387
+}

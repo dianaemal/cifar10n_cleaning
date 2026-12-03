@@ -1,0 +1,7 @@
+labels,test_acc,gap_recovered_%
+noisy (A),0.9092,0.0
+cleaned by A,0.9182,30.508474576271244
+cleaned by B,0.9136,14.915254237288012
+cleaned by both,0.9137,15.254237288135434
+cleaned by either,0.9182,30.508474576271244
+clean (oracle),0.9387,100.0
