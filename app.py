@@ -25,9 +25,12 @@ imgs = load_images()
 y = np.load("src/features/y_noisy.npy")
 d = np.load("src/features/detect.npz")
 flag_A, flag_B, pred_B = d["flag_A"], d["flag_B"], d["pred_B"]
+class_count, prob = d["class_count"], d["prob"]          # NEW: neighbour votes and model probabilities
 
 # images to review: flagged by either method, and the suggestion is different from the label
 queue = np.where((flag_A | flag_B) & (pred_B != y))[0]
+# NEW: most confident suggestions first (most neighbours agreeing)
+queue = queue[np.argsort(-class_count[queue, pred_B[queue]], kind="stable")]
 
 # remember which image we're on between clicks
 if "pos" not in st.session_state:
@@ -42,8 +45,12 @@ def go(step):
 def save(decision):
     # add one row to the decisions file, then go to the next image
     i = queue[st.session_state.pos]
+    s = pred_B[i]
     row = pd.DataFrame([{"idx": i, "given": CLASSES[y[i]],
-                         "suggested": CLASSES[pred_B[i]], "decision": decision}])
+                         "suggested": CLASSES[s],
+                         "neighbour_votes": int(class_count[i, s]),          # NEW
+                         "model_conf": round(float(prob[i, s]), 3),          # NEW
+                         "decision": decision}])
     row.to_csv(DECISIONS, mode="a", header=not os.path.exists(DECISIONS), index=False)
     go(1)
 
@@ -51,12 +58,19 @@ def save(decision):
 st.title("Label review")
 pos = st.session_state.pos
 i = queue[pos]
+s = pred_B[i]                                             # NEW: suggested class
 reviewed = len(pd.read_csv(DECISIONS)) if os.path.exists(DECISIONS) else 0
 st.write(f"Image {pos + 1} of {len(queue)}  ·  {reviewed} decisions saved")
 
 st.image(imgs[i], width=200)
 st.write(f"**Current label:** {CLASSES[y[i]]}")
-st.write(f"**Suggested label:** {CLASSES[pred_B[i]]}")
+st.write(f"**Suggested label:** {CLASSES[s]}")
+
+# NEW: how confident the suggestion is, and which method flagged it
+flagged_by = "both methods" if (flag_A[i] and flag_B[i]) else ("Method A" if flag_A[i] else "Method B")
+st.write(f"**Neighbour agreement:** {class_count[i, s]}/10 neighbours are labeled {CLASSES[s]}")
+st.write(f"**Model confidence:** {prob[i, s]:.0%} that it is {CLASSES[s]}")
+st.write(f"**Flagged by:** {flagged_by}")
 
 c1, c2, c3, c4 = st.columns(4)
 c1.button("Previous", on_click=go, args=(-1,))
